@@ -1,0 +1,35 @@
+set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake) # main (top) cmake dir
+
+set(CMAKE_VERBOSE_MAKEFILE on)
+
+STRING(REGEX REPLACE ".*/(.*)" "\\1" CURRENT_FOLDER ${CMAKE_CURRENT_SOURCE_DIR})
+PROJECT("kuiba")
+
+SET(LIBRARY_OUTPUT_PATH ${PROJECT_BINARY_DIR}/lib)
+SET(EXECUTABLE_OUTPUT_PATH "${PROJECT_BINARY_DIR}/bin/")
+SET(BUILD_INPUT_PATH "${EXECUTABLE_OUTPUT_PATH}/input")
+SET(BUILD_RELOAD_PATH "${EXECUTABLE_OUTPUT_PATH}/reload")
+
+# Remove stale inputs from previous configurations before copying current test data.
+file(REMOVE_RECURSE ${BUILD_INPUT_PATH})
+file(MAKE_DIRECTORY ${BUILD_INPUT_PATH})
+file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/data/ DESTINATION ${BUILD_INPUT_PATH})
+
+if(SPHINXSIM_BUILD_PROJECT)
+    if(EXISTS "${CMAKE_SOURCE_DIR}/project/simulation/3d_cases")
+        file(COPY ${CMAKE_SOURCE_DIR}/project/simulation/3d_cases/ DESTINATION ${BUILD_INPUT_PATH})
+    endif()
+endif()
+
+add_executable(kuiba)
+aux_source_directory(. DIR_SRCS)
+target_sources(kuiba PRIVATE ${DIR_SRCS})
+target_link_libraries(kuiba PRIVATE sph_simulation_3d GTest::gtest)
+set_target_properties(kuiba PROPERTIES VS_DEBUGGER_WORKING_DIRECTORY "${EXECUTABLE_OUTPUT_PATH}")
+
+include(GoogleTest)
+gtest_discover_tests(kuiba
+    WORKING_DIRECTORY ${EXECUTABLE_OUTPUT_PATH}
+    DISCOVERY_MODE PRE_TEST
+    TEST_PREFIX "kuiba."
+    PROPERTIES LABELS "simulation_class")

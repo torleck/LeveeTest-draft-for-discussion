@@ -88,7 +88,7 @@ physical intervention the RL agent learns to optimize.
 
 The SPHinXsim side of this research is anchored by a concrete reference case — the
 **dam overtopping with a breach notch** — described in
-[`docs/reference-case-overtopping.md`](dam_full.stl).
+![`dam_full.stl`](kuiba/data/dam_full.stl).
 
 A concise summary of where things stand:
 
